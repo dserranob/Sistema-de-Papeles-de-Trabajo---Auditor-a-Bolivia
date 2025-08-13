@@ -1,0 +1,1222 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Papeles de Trabajo - Auditoría Bolivia</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "jspdf": "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+            "xlsx": "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+        }
+    }
+    </script>
+    
+    <!-- Precargar librerías críticas -->
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" as="script">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" as="script">
+</head>
+<body>
+    <!-- Sistema de Autenticación -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-background">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1><i class="icon">📋</i> Sistema de Papeles de Trabajo</h1>
+                    <p>Auditoría - República de Bolivia</p>
+                </div>
+
+                <!-- Formulario de Inicio de Sesión -->
+                <div class="auth-form" id="loginForm">
+                    <h2>Iniciar Sesión</h2>
+                    
+                    <div class="default-credentials">
+                        <h4>🔑 Credenciales de Prueba</h4>
+                        <p>Usuario: <span class="highlight">admin@auditoria.gov.bo</span></p>
+                        <p>Contraseña: <span class="highlight">admin123</span></p>
+                    </div>
+                    
+                    <form id="loginFormElement">
+                        <div class="form-group">
+                            <label for="loginEmail">Correo Electrónico</label>
+                            <input type="email" id="loginEmail" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="loginPassword">Contraseña</label>
+                            <input type="password" id="loginPassword" required>
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="rememberMe">
+                            <label for="rememberMe">Recordarme</label>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">Iniciar Sesión</button>
+                        
+                        <div class="auth-links">
+                            <a href="#" id="showRegister">¿No tienes cuenta? Regístrate</a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Formulario de Registro -->
+                <div class="auth-form hidden" id="registerForm">
+                    <h2>Crear Cuenta</h2>
+                    <form id="registerFormElement">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="registerFirstName">Nombres</label>
+                                <input type="text" id="registerFirstName" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="registerLastName">Apellidos</label>
+                                <input type="text" id="registerLastName" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="registerEmail">Correo Electrónico</label>
+                            <input type="email" id="registerEmail" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="registerPassword">Contraseña</label>
+                            <input type="password" id="registerPassword" required minlength="6">
+                            <small>Mínimo 6 caracteres</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="registerConfirmPassword">Confirmar Contraseña</label>
+                            <input type="password" id="registerConfirmPassword" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="registerPosition">Cargo/Posición</label>
+                                <select id="registerPosition" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option value="auditor-senior">Auditor Senior</option>
+                                    <option value="auditor-junior">Auditor Junior</option>
+                                    <option value="supervisor">Supervisor de Auditoría</option>
+                                    <option value="gerente">Gerente de Auditoría</option>
+                                    <option value="socio">Socio</option>
+                                    <option value="independiente">Auditor Independiente</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="registerLicense">Matrícula Profesional</label>
+                                <input type="text" id="registerLicense" placeholder="Ej: AUD-2024-001">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="registerOrganization">Entidad/Organización</label>
+                            <input type="text" id="registerOrganization" placeholder="Nombre de la firma o entidad">
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="acceptTerms" required>
+                            <label for="acceptTerms">Acepto los términos y condiciones del sistema</label>
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="acceptPrivacy" required>
+                            <label for="acceptPrivacy">Acepto el tratamiento de datos personales según normativa vigente</label>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">Crear Cuenta</button>
+                        
+                        <div class="auth-links">
+                            <a href="#" id="showLogin">¿Ya tienes cuenta? Inicia sesión</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sistema Principal (oculto inicialmente) -->
+    <div class="app-container hidden" id="mainApp">
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="icon">📋</i> Sistema de Papeles de Trabajo</h1>
+                <p>Auditoría - Bolivia</p>
+                <div class="user-info">
+                    <span class="welcome-text">Bienvenido, <span id="currentUserName">Usuario</span></span>
+                    <button class="btn-logout" id="logoutBtn">Cerrar Sesión</button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Módulos</h3>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" data-module="sumarias" class="nav-link active">📊 Cédulas Sumarias</a></li>
+                <li><a href="#" data-module="analiticas" class="nav-link">🔍 Cédulas Analíticas</a></li>
+                <li><a href="#" data-module="observaciones" class="nav-link">⚠️ Cédulas de Observaciones</a></li>
+                <li><a href="#" data-module="seguimiento" class="nav-link">📈 Cédulas de Seguimiento</a></li>
+                <li><a href="#" data-module="programas" class="nav-link">📋 Programas de Auditoría</a></li>
+                <li><a href="#" data-module="memorandos" class="nav-link">📝 Memorandos</a></li>
+                <li><a href="#" data-module="confirmaciones" class="nav-link">✉️ Cartas de Confirmación</a></li>
+                <li><a href="#" data-module="normativa" class="nav-link">📚 Normativa y Regulaciones</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <!-- Cédulas Sumarias -->
+            <div id="sumarias" class="module-content active">
+                <div class="module-header">
+                    <h2>Cédulas Sumarias</h2>
+                    <p>Resumen de cifras de las cuentas o áreas examinadas</p>
+                </div>
+                
+                <form class="audit-form" id="form-sumarias">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="entidad-sumarias">Entidad Auditada</label>
+                            <input type="text" id="entidad-sumarias" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="area-sumarias">Área/Cuenta Examinada</label>
+                            <input type="text" id="area-sumarias" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="periodo-sumarias">Período del Examen</label>
+                            <input type="text" id="periodo-sumarias" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="auditor-sumarias">Nombre del Auditor</label>
+                            <input type="text" id="auditor-sumarias" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-realizacion-sumarias">Fecha de Realización</label>
+                            <input type="date" id="fecha-realizacion-sumarias" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="supervisor-sumarias">Nombre del Supervisor</label>
+                            <input type="text" id="supervisor-sumarias" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-revision-sumarias">Fecha de Revisión</label>
+                            <input type="date" id="fecha-revision-sumarias" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="indice-sumarias">Índice de la Hoja</label>
+                            <input type="text" id="indice-sumarias" required>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="referencias-sumarias">Referencias Cruzadas</label>
+                            <textarea id="referencias-sumarias" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="marcas-sumarias">Marcas de Auditoría</label>
+                            <textarea id="marcas-sumarias" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="observaciones-sumarias">Observaciones y Conclusiones</label>
+                            <textarea id="observaciones-sumarias" rows="4"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="cuentas-section">
+                        <h3>Detalle de Cuentas</h3>
+                        <div id="cuentas-container-sumarias">
+                            <div class="cuenta-item">
+                                <input type="text" placeholder="Código de cuenta" class="cuenta-codigo">
+                                <input type="text" placeholder="Descripción" class="cuenta-descripcion">
+                                <input type="number" placeholder="Saldo anterior" class="cuenta-anterior">
+                                <input type="number" placeholder="Saldo actual" class="cuenta-actual">
+                                <button type="button" class="btn-remove">❌</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" onclick="addCuenta('sumarias')">➕ Agregar Cuenta</button>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-primary" onclick="generatePDF('sumarias')">📄 Generar PDF</button>
+                        <button type="button" class="btn-secondary" onclick="generateExcel('sumarias')">📊 Generar Excel</button>
+                        <button type="reset" class="btn-outline">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Cédulas Analíticas -->
+            <div id="analiticas" class="module-content">
+                <div class="module-header">
+                    <h2>Cédulas Analíticas</h2>
+                    <p>Desagregan la información de las cédulas sumarias con detalles de movimientos</p>
+                </div>
+                
+                <form class="audit-form" id="form-analiticas">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="entidad-analiticas">Entidad Auditada</label>
+                            <input type="text" id="entidad-analiticas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="area-analiticas">Área/Cuenta Examinada</label>
+                            <input type="text" id="area-analiticas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="periodo-analiticas">Período del Examen</label>
+                            <input type="text" id="periodo-analiticas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="auditor-analiticas">Nombre del Auditor</label>
+                            <input type="text" id="auditor-analiticas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-realizacion-analiticas">Fecha de Realización</label>
+                            <input type="date" id="fecha-realizacion-analiticas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="supervisor-analiticas">Nombre del Supervisor</label>
+                            <input type="text" id="supervisor-analiticas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-revision-analiticas">Fecha de Revisión</label>
+                            <input type="date" id="fecha-revision-analiticas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="indice-analiticas">Índice de la Hoja</label>
+                            <input type="text" id="indice-analiticas" required>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="referencias-analiticas">Referencias Cruzadas</label>
+                            <textarea id="referencias-analiticas" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="marcas-analiticas">Marcas de Auditoría</label>
+                            <textarea id="marcas-analiticas" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="observaciones-analiticas">Observaciones y Conclusiones</label>
+                            <textarea id="observaciones-analiticas" rows="4"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="transacciones-section">
+                        <h3>Detalle de Transacciones</h3>
+                        <div id="transacciones-container-analiticas">
+                            <div class="transaccion-item">
+                                <input type="date" placeholder="Fecha" class="transaccion-fecha">
+                                <input type="text" placeholder="Descripción" class="transaccion-descripcion">
+                                <input type="text" placeholder="Documento" class="transaccion-documento">
+                                <input type="number" placeholder="Débito" class="transaccion-debito">
+                                <input type="number" placeholder="Crédito" class="transaccion-credito">
+                                <button type="button" class="btn-remove">❌</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" onclick="addTransaccion('analiticas')">➕ Agregar Transacción</button>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-primary" onclick="generatePDF('analiticas')">📄 Generar PDF</button>
+                        <button type="button" class="btn-secondary" onclick="generateExcel('analiticas')">📊 Generar Excel</button>
+                        <button type="reset" class="btn-outline">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Cédulas de Observaciones -->
+            <div id="observaciones" class="module-content">
+                <div class="module-header">
+                    <h2>Cédulas de Observaciones</h2>
+                    <p>Documentan las deficiencias o errores identificados durante la auditoría</p>
+                </div>
+                
+                <form class="audit-form" id="form-observaciones">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="entidad-observaciones">Entidad Auditada</label>
+                            <input type="text" id="entidad-observaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="area-observaciones">Área/Cuenta Examinada</label>
+                            <input type="text" id="area-observaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="periodo-observaciones">Período del Examen</label>
+                            <input type="text" id="periodo-observaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="auditor-observaciones">Nombre del Auditor</label>
+                            <input type="text" id="auditor-observaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-realizacion-observaciones">Fecha de Realización</label>
+                            <input type="date" id="fecha-realizacion-observaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="supervisor-observaciones">Nombre del Supervisor</label>
+                            <input type="text" id="supervisor-observaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-revision-observaciones">Fecha de Revisión</label>
+                            <input type="date" id="fecha-revision-observaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="indice-observaciones">Índice de la Hoja</label>
+                            <input type="text" id="indice-observaciones" required>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="referencias-observaciones">Referencias Cruzadas</label>
+                            <textarea id="referencias-observaciones" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="marcas-observaciones">Marcas de Auditoría</label>
+                            <textarea id="marcas-observaciones" rows="3"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="observaciones-section">
+                        <h3>Detalle de Observaciones</h3>
+                        <div id="observaciones-container-observaciones">
+                            <div class="observacion-item">
+                                <select class="observacion-tipo">
+                                    <option value="deficiencia">Deficiencia</option>
+                                    <option value="error">Error</option>
+                                    <option value="irregularidad">Irregularidad</option>
+                                    <option value="incumplimiento">Incumplimiento</option>
+                                </select>
+                                <input type="text" placeholder="Título de la observación" class="observacion-titulo">
+                                <textarea placeholder="Descripción detallada" class="observacion-descripcion" rows="3"></textarea>
+                                <select class="observacion-prioridad">
+                                    <option value="alta">Alta</option>
+                                    <option value="media">Media</option>
+                                    <option value="baja">Baja</option>
+                                </select>
+                                <textarea placeholder="Recomendación" class="observacion-recomendacion" rows="2"></textarea>
+                                <button type="button" class="btn-remove">❌</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" onclick="addObservacion('observaciones')">➕ Agregar Observación</button>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="conclusiones-observaciones">Observaciones y Conclusiones</label>
+                        <textarea id="conclusiones-observaciones" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-primary" onclick="generatePDF('observaciones')">📄 Generar PDF</button>
+                        <button type="button" class="btn-secondary" onclick="generateExcel('observaciones')">📊 Generar Excel</button>
+                        <button type="reset" class="btn-outline">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Cédulas de Seguimiento -->
+            <div id="seguimiento" class="module-content">
+                <div class="module-header">
+                    <h2>Cédulas de Seguimiento</h2>
+                    <p>Registran el avance en la implementación de recomendaciones de auditorías anteriores</p>
+                </div>
+                
+                <form class="audit-form" id="form-seguimiento">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="entidad-seguimiento">Entidad Auditada</label>
+                            <input type="text" id="entidad-seguimiento" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="area-seguimiento">Área/Cuenta Examinada</label>
+                            <input type="text" id="area-seguimiento" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="periodo-seguimiento">Período del Examen</label>
+                            <input type="text" id="periodo-seguimiento" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="auditor-seguimiento">Nombre del Auditor</label>
+                            <input type="text" id="auditor-seguimiento" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-realizacion-seguimiento">Fecha de Realización</label>
+                            <input type="date" id="fecha-realizacion-seguimiento" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="supervisor-seguimiento">Nombre del Supervisor</label>
+                            <input type="text" id="supervisor-seguimiento" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-revision-seguimiento">Fecha de Revisión</label>
+                            <input type="date" id="fecha-revision-seguimiento" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="indice-seguimiento">Índice de la Hoja</label>
+                            <input type="text" id="indice-seguimiento" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="auditoria-anterior-seguimiento">Auditoría Anterior</label>
+                            <input type="text" id="auditoria-anterior-seguimiento" placeholder="Período de la auditoría anterior" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-auditoria-anterior-seguimiento">Fecha Auditoría Anterior</label>
+                            <input type="date" id="fecha-auditoria-anterior-seguimiento" required>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="referencias-seguimiento">Referencias Cruzadas</label>
+                            <textarea id="referencias-seguimiento" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="marcas-seguimiento">Marcas de Auditoría</label>
+                            <textarea id="marcas-seguimiento" rows="3"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="recomendaciones-section">
+                        <h3>Seguimiento de Recomendaciones</h3>
+                        <div id="recomendaciones-container-seguimiento">
+                            <div class="recomendacion-item">
+                                <input type="text" placeholder="Código de recomendación" class="recomendacion-codigo">
+                                <textarea placeholder="Descripción de la recomendación original" class="recomendacion-original" rows="2"></textarea>
+                                <select class="recomendacion-estado">
+                                    <option value="implementado">Totalmente Implementado</option>
+                                    <option value="parcial">Parcialmente Implementado</option>
+                                    <option value="pendiente">Pendiente de Implementación</option>
+                                    <option value="no-aplicable">No Aplicable</option>
+                                </select>
+                                <select class="recomendacion-prioridad">
+                                    <option value="alta">Alta</option>
+                                    <option value="media">Media</option>
+                                    <option value="baja">Baja</option>
+                                </select>
+                                <input type="date" placeholder="Fecha límite" class="recomendacion-fecha-limite">
+                                <textarea placeholder="Evidencia de implementación" class="recomendacion-evidencia" rows="2"></textarea>
+                                <textarea placeholder="Observaciones del seguimiento" class="recomendacion-observaciones" rows="2"></textarea>
+                                <input type="text" placeholder="Responsable de implementación" class="recomendacion-responsable">
+                                <button type="button" class="btn-remove">❌</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" onclick="addRecomendacion('seguimiento')">➕ Agregar Recomendación</button>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="conclusiones-seguimiento">Conclusiones del Seguimiento</label>
+                        <textarea id="conclusiones-seguimiento" rows="4" placeholder="Resumen general del estado de implementación de las recomendaciones"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-primary" onclick="generatePDF('seguimiento')">📄 Generar PDF</button>
+                        <button type="button" class="btn-secondary" onclick="generateExcel('seguimiento')">📊 Generar Excel</button>
+                        <button type="reset" class="btn-outline">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Programas de Auditoría -->
+            <div id="programas" class="module-content">
+                <div class="module-header">
+                    <h2>Programas de Auditoría</h2>
+                    <p>Planes detallados de los procedimientos a realizar</p>
+                </div>
+                
+                <form class="audit-form" id="form-programas">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="entidad-programas">Entidad Auditada</label>
+                            <input type="text" id="entidad-programas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="area-programas">Área/Cuenta Examinada</label>
+                            <input type="text" id="area-programas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="periodo-programas">Período del Examen</label>
+                            <input type="text" id="periodo-programas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="auditor-programas">Nombre del Auditor</label>
+                            <input type="text" id="auditor-programas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-realizacion-programas">Fecha de Realización</label>
+                            <input type="date" id="fecha-realizacion-programas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="supervisor-programas">Nombre del Supervisor</label>
+                            <input type="text" id="supervisor-programas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-revision-programas">Fecha de Revisión</label>
+                            <input type="date" id="fecha-revision-programas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="indice-programas">Índice de la Hoja</label>
+                            <input type="text" id="indice-programas" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tipo-auditoria-programas">Tipo de Auditoría</label>
+                            <select id="tipo-auditoria-programas" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="financiera">Auditoría Financiera</option>
+                                <option value="operacional">Auditoría Operacional</option>
+                                <option value="cumplimiento">Auditoría de Cumplimiento</option>
+                                <option value="integral">Auditoría Integral</option>
+                                <option value="forense">Auditoría Forense</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="horas-estimadas-programas">Horas Estimadas</label>
+                            <input type="number" id="horas-estimadas-programas" min="1" required>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="objetivo-general-programas">Objetivo General</label>
+                            <textarea id="objetivo-general-programas" rows="3" placeholder="Objetivo general del programa de auditoría" required></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="alcance-programas">Alcance del Trabajo</label>
+                            <textarea id="alcance-programas" rows="3" placeholder="Descripción del alcance y limitaciones del trabajo"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="referencias-programas">Referencias Cruzadas</label>
+                            <textarea id="referencias-programas" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="marcas-programas">Marcas de Auditoría</label>
+                            <textarea id="marcas-programas" rows="3"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="procedimientos-section">
+                        <h3>Procedimientos de Auditoría</h3>
+                        <div id="procedimientos-container-programas">
+                            <div class="procedimiento-item">
+                                <input type="text" placeholder="Código del procedimiento" class="procedimiento-codigo">
+                                <textarea placeholder="Descripción del procedimiento" class="procedimiento-descripcion" rows="2"></textarea>
+                                <select class="procedimiento-tipo">
+                                    <option value="sustantivo">Procedimiento Sustantivo</option>
+                                    <option value="cumplimiento">Prueba de Cumplimiento</option>
+                                    <option value="analitico">Procedimiento Analítico</option>
+                                    <option value="detalle">Prueba de Detalle</option>
+                                    <option value="observacion">Observación</option>
+                                    <option value="inspeccion">Inspección</option>
+                                    <option value="confirmacion">Confirmación</option>
+                                    <option value="calculo">Recálculo</option>
+                                </select>
+                                <select class="procedimiento-naturaleza">
+                                    <option value="obligatorio">Obligatorio</option>
+                                    <option value="recomendado">Recomendado</option>
+                                    <option value="opcional">Opcional</option>
+                                    <option value="alternativo">Alternativo</option>
+                                </select>
+                                <input type="number" placeholder="Horas estimadas" class="procedimiento-horas" min="0.1" step="0.1">
+                                <input type="text" placeholder="Responsable" class="procedimiento-responsable">
+                                <input type="date" placeholder="Fecha programada" class="procedimiento-fecha-programada">
+                                <input type="date" placeholder="Fecha realizada" class="procedimiento-fecha-realizada">
+                                <select class="procedimiento-estado">
+                                    <option value="pendiente">Pendiente</option>
+                                    <option value="en-proceso">En Proceso</option>
+                                    <option value="completado">Completado</option>
+                                    <option value="no-aplicable">No Aplicable</option>
+                                </select>
+                                <input type="text" placeholder="Referencia del papel de trabajo" class="procedimiento-referencia">
+                                <textarea placeholder="Observaciones del procedimiento" class="procedimiento-observaciones" rows="2"></textarea>
+                                <button type="button" class="btn-remove">❌</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" onclick="addProcedimiento('programas')">➕ Agregar Procedimiento</button>
+                    </div>
+                    
+                    <div class="resumen-section">
+                        <h3>Resumen del Programa</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="total-procedimientos-programas">Total de Procedimientos</label>
+                                <input type="number" id="total-procedimientos-programas" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="procedimientos-completados-programas">Procedimientos Completados</label>
+                                <input type="number" id="procedimientos-completados-programas" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="porcentaje-avance-programas">Porcentaje de Avance</label>
+                                <input type="text" id="porcentaje-avance-programas" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="horas-reales-programas">Horas Reales</label>
+                                <input type="number" id="horas-reales-programas" step="0.1" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="conclusiones-programas">Conclusiones del Programa</label>
+                        <textarea id="conclusiones-programas" rows="4" placeholder="Conclusiones generales sobre la ejecución del programa de auditoría"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-primary" onclick="generatePDF('programas')">📄 Generar PDF</button>
+                        <button type="button" class="btn-secondary" onclick="generateExcel('programas')">📊 Generar Excel</button>
+                        <button type="button" class="btn-outline" onclick="calcularResumen('programas')">📊 Calcular Resumen</button>
+                        <button type="reset" class="btn-outline">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Memorandos -->
+            <div id="memorandos" class="module-content">
+                <div class="module-header">
+                    <h2>Memorandos</h2>
+                    <p>Documentos internos que explican aspectos relevantes de la auditoría</p>
+                </div>
+                
+                <form class="audit-form" id="form-memorandos">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="entidad-memorandos">Entidad Auditada</label>
+                            <input type="text" id="entidad-memorandos" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="area-memorandos">Área/Cuenta Examinada</label>
+                            <input type="text" id="area-memorandos" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="periodo-memorandos">Período del Examen</label>
+                            <input type="text" id="periodo-memorandos" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="auditor-memorandos">Nombre del Auditor</label>
+                            <input type="text" id="auditor-memorandos" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-realizacion-memorandos">Fecha de Realización</label>
+                            <input type="date" id="fecha-realizacion-memorandos" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="supervisor-memorandos">Nombre del Supervisor</label>
+                            <input type="text" id="supervisor-memorandos" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-revision-memorandos">Fecha de Revisión</label>
+                            <input type="date" id="fecha-revision-memorandos" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="indice-memorandos">Índice de la Hoja</label>
+                            <input type="text" id="indice-memorandos" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tipo-memorando-memorandos">Tipo de Memorando</label>
+                            <select id="tipo-memorando-memorandos" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="planeacion">Memorando de Planeación</option>
+                                <option value="procedimientos">Memorando de Procedimientos</option>
+                                <option value="hallazgos">Memorando de Hallazgos</option>
+                                <option value="conclusion">Memorando de Conclusión</option>
+                                <option value="revision">Memorando de Revisión</option>
+                                <option value="administrativo">Memorando Administrativo</option>
+                                <option value="tecnico">Memorando Técnico</option>
+                                <option value="legal">Memorando Legal</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="destinatario-memorandos">Destinatario</label>
+                            <input type="text" id="destinatario-memorandos" placeholder="Para: [Nombre del destinatario]" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="remitente-memorandos">De (Remitente)</label>
+                            <input type="text" id="remitente-memorandos" placeholder="De: [Nombre del remitente]" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="numero-memorando-memorandos">Número de Memorando</label>
+                            <input type="text" id="numero-memorando-memorandos" placeholder="Ej: MEMO-001-2024">
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="asunto-memorandos">Asunto</label>
+                            <input type="text" id="asunto-memorandos" placeholder="Asunto del memorando" required>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="referencias-memorandos">Referencias Cruzadas</label>
+                            <textarea id="referencias-memorandos" rows="3" placeholder="Referencias a otros papeles de trabajo, normativas o documentos"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="marcas-memorandos">Marcas de Auditoría</label>
+                            <textarea id="marcas-memorandos" rows="3" placeholder="Marcas y símbolos utilizados en el memorando"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="contenidos-section">
+                        <h3>Contenido del Memorando</h3>
+                        <div id="contenidos-container-memorandos">
+                            <div class="contenido-item">
+                                <select class="contenido-tipo">
+                                    <option value="antecedentes">Antecedentes</option>
+                                    <option value="objetivo">Objetivo</option>
+                                    <option value="alcance">Alcance</option>
+                                    <option value="metodologia">Metodología</option>
+                                    <option value="resultados">Resultados</option>
+                                    <option value="analisis">Análisis</option>
+                                    <option value="conclusion">Conclusión</option>
+                                    <option value="recomendacion">Recomendación</option>
+                                    <option value="accion-requerida">Acción Requerida</option>
+                                    <option value="limitaciones">Limitaciones</option>
+                                    <option value="observacion">Observación</option>
+                                    <option value="comentario">Comentario</option>
+                                </select>
+                                <input type="text" placeholder="Título de la sección" class="contenido-titulo">
+                                <textarea placeholder="Contenido detallado de esta sección" class="contenido-descripcion" rows="4"></textarea>
+                                <select class="contenido-prioridad">
+                                    <option value="alta">Alta</option>
+                                    <option value="media">Media</option>
+                                    <option value="baja">Baja</option>
+                                </select>
+                                <input type="text" placeholder="Referencias/Evidencias" class="contenido-referencias">
+                                <button type="button" class="btn-remove">❌</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" onclick="addContenido('memorandos')">➕ Agregar Sección</button>
+                    </div>
+                    
+                    <div class="anexos-section">
+                        <h3>Anexos y Documentos de Soporte</h3>
+                        <div id="anexos-container-memorandos">
+                            <div class="anexo-item">
+                                <input type="text" placeholder="Código del anexo (Ej: Anexo A)" class="anexo-codigo">
+                                <input type="text" placeholder="Título del anexo" class="anexo-titulo">
+                                <textarea placeholder="Descripción del anexo" class="anexo-descripcion" rows="2"></textarea>
+                                <select class="anexo-tipo">
+                                    <option value="documento">Documento</option>
+                                    <option value="tabla">Tabla/Cuadro</option>
+                                    <option value="grafico">Gráfico</option>
+                                    <option value="foto">Fotografía</option>
+                                    <option value="plano">Plano/Diagrama</option>
+                                    <option value="normativa">Normativa</option>
+                                    <option value="correspondencia">Correspondencia</option>
+                                    <option value="calculo">Cálculo</option>
+                                </select>
+                                <input type="text" placeholder="Fuente/Origen del anexo" class="anexo-fuente">
+                                <button type="button" class="btn-remove">❌</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" onclick="addAnexo('memorandos')">➕ Agregar Anexo</button>
+                    </div>
+                    
+                    <div class="distribucion-section">
+                        <h3>Distribución del Memorando</h3>
+                        <div id="distribucion-container-memorandos">
+                            <div class="distribucion-item">
+                                <input type="text" placeholder="Nombre del destinatario" class="distribucion-nombre">
+                                <input type="text" placeholder="Cargo/Posición" class="distribucion-cargo">
+                                <select class="distribucion-tipo">
+                                    <option value="original">Original</option>
+                                    <option value="copia">Copia</option>
+                                    <option value="copia-conocimiento">Copia para conocimiento</option>
+                                    <option value="archivo">Archivo</option>
+                                </select>
+                                <input type="date" placeholder="Fecha de entrega" class="distribucion-fecha">
+                                <textarea placeholder="Observaciones de entrega" class="distribucion-observaciones" rows="2"></textarea>
+                                <button type="button" class="btn-remove">❌</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" onclick="addDistribucion('memorandos')">➕ Agregar Destinatario</button>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="observaciones-memorandos">Observaciones y Conclusiones Generales</label>
+                        <textarea id="observaciones-memorandos" rows="4" placeholder="Observaciones finales, conclusiones generales y cualquier información adicional relevante"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-primary" onclick="generatePDF('memorandos')">📄 Generar PDF</button>
+                        <button type="button" class="btn-secondary" onclick="generateExcel('memorandos')">📊 Generar Excel</button>
+                        <button type="reset" class="btn-outline">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Cartas de Confirmación -->
+            <div id="confirmaciones" class="module-content">
+                <div class="module-header">
+                    <h2>Cartas de Confirmación</h2>
+                    <p>Confirmaciones de saldos o información con terceros</p>
+                </div>
+                
+                <form class="audit-form" id="form-confirmaciones">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="entidad-confirmaciones">Entidad Auditada</label>
+                            <input type="text" id="entidad-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="area-confirmaciones">Área/Cuenta Examinada</label>
+                            <input type="text" id="area-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="periodo-confirmaciones">Período del Examen</label>
+                            <input type="text" id="periodo-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="auditor-confirmaciones">Nombre del Auditor</label>
+                            <input type="text" id="auditor-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-realizacion-confirmaciones">Fecha de Realización</label>
+                            <input type="date" id="fecha-realizacion-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="supervisor-confirmaciones">Nombre del Supervisor</label>
+                            <input type="text" id="supervisor-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-revision-confirmaciones">Fecha de Revisión</label>
+                            <input type="date" id="fecha-revision-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="indice-confirmaciones">Índice de la Hoja</label>
+                            <input type="text" id="indice-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-corte-confirmaciones">Fecha de Corte</label>
+                            <input type="date" id="fecha-corte-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-envio-confirmaciones">Fecha de Envío</label>
+                            <input type="date" id="fecha-envio-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha-limite-respuesta-confirmaciones">Fecha Límite de Respuesta</label>
+                            <input type="date" id="fecha-limite-respuesta-confirmaciones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="segundo-envio-confirmaciones">¿Se realizó segundo envío?</label>
+                            <select id="segundo-envio-confirmaciones">
+                                <option value="no">No</option>
+                                <option value="si">Sí</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="objetivo-confirmaciones">Objetivo de las Confirmaciones</label>
+                            <textarea id="objetivo-confirmaciones" rows="3" placeholder="Descripción del objetivo y alcance de las confirmaciones"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="referencias-confirmaciones">Referencias Cruzadas</label>
+                            <textarea id="referencias-confirmaciones" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="marcas-confirmaciones">Marcas de Auditoría</label>
+                            <textarea id="marcas-confirmaciones" rows="3"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="confirmaciones-section">
+                        <h3>Detalle de Confirmaciones</h3>
+                        <div id="confirmaciones-container-confirmaciones">
+                            <div class="confirmacion-item">
+                                <select class="confirmacion-tipo">
+                                    <option value="banco">Confirmación Bancaria</option>
+                                    <option value="cuentas-cobrar">Cuentas por Cobrar</option>
+                                    <option value="cuentas-pagar">Cuentas por Pagar</option>
+                                    <option value="inventarios">Inventarios</option>
+                                    <option value="inversiones">Inversiones</option>
+                                    <option value="prestamos">Préstamos</option>
+                                    <option value="seguros">Seguros</option>
+                                    <option value="legal">Confirmaciones Legales</option>
+                                    <option value="otros">Otros</option>
+                                </select>
+                                <input type="text" placeholder="Nombre del tercero/entidad" class="confirmacion-tercero">
+                                <input type="text" placeholder="Persona de contacto" class="confirmacion-contacto">
+                                <input type="text" placeholder="Cargo del contacto" class="confirmacion-cargo">
+                                <input type="email" placeholder="Email" class="confirmacion-email">
+                                <input type="text" placeholder="Teléfono" class="confirmacion-telefono">
+                                <textarea placeholder="Dirección" class="confirmacion-direccion" rows="2"></textarea>
+                                <input type="text" placeholder="Cuenta/Concepto a confirmar" class="confirmacion-cuenta">
+                                <input type="number" placeholder="Monto/Saldo" class="confirmacion-monto" step="0.01">
+                                <select class="confirmacion-moneda">
+                                    <option value="BOB">Bolivianos (BOB)</option>
+                                    <option value="USD">Dólares (USD)</option>
+                                    <option value="EUR">Euros (EUR)</option>
+                                    <option value="OTROS">Otros</option>
+                                </select>
+                                <input type="date" placeholder="Fecha de envío" class="confirmacion-fecha-envio">
+                                <input type="date" placeholder="Fecha de respuesta" class="confirmacion-fecha-respuesta">
+                                <select class="confirmacion-estado">
+                                    <option value="pendiente-envio">Pendiente de Envío</option>
+                                    <option value="enviado">Enviado</option>
+                                    <option value="respuesta-recibida">Respuesta Recibida</option>
+                                    <option value="sin-respuesta">Sin Respuesta</option>
+                                    <option value="respuesta-parcial">Respuesta Parcial</option>
+                                    <option value="rechazado">Rechazado</option>
+                                    <option value="procedimientos-alternativos">Procedimientos Alternativos</option>
+                                </select>
+                                <select class="confirmacion-resultado">
+                                    <option value="pendiente">Pendiente</option>
+                                    <option value="confirmado">Confirmado</option>
+                                    <option value="diferencia-menor">Diferencia Menor</option>
+                                    <option value="diferencia-material">Diferencia Material</option>
+                                    <option value="no-confirmado">No Confirmado</option>
+                                </select>
+                                <input type="number" placeholder="Diferencia detectada" class="confirmacion-diferencia" step="0.01">
+                                <textarea placeholder="Procedimientos alternativos aplicados" class="confirmacion-alternativos" rows="2"></textarea>
+                                <textarea placeholder="Observaciones" class="confirmacion-observaciones" rows="2"></textarea>
+                                <input type="text" placeholder="Referencia P/T" class="confirmacion-referencia">
+                                <button type="button" class="btn-remove">❌</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" onclick="addConfirmacion('confirmaciones')">➕ Agregar Confirmación</button>
+                    </div>
+                    
+                    <div class="resumen-confirmaciones-section">
+                        <h3>Resumen de Confirmaciones</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="total-confirmaciones-confirmaciones">Total de Confirmaciones</label>
+                                <input type="number" id="total-confirmaciones-confirmaciones" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="enviadas-confirmaciones">Confirmaciones Enviadas</label>
+                                <input type="number" id="enviadas-confirmaciones" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="respuestas-recibidas-confirmaciones">Respuestas Recibidas</label>
+                                <input type="number" id="respuestas-recibidas-confirmaciones" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="porcentaje-respuesta-confirmaciones">% de Respuesta</label>
+                                <input type="text" id="porcentaje-respuesta-confirmaciones" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="confirmadas-confirmaciones">Confirmadas</label>
+                                <input type="number" id="confirmadas-confirmaciones" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="diferencias-confirmaciones">Con Diferencias</label>
+                                <input type="number" id="diferencias-confirmaciones" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="sin-respuesta-confirmaciones">Sin Respuesta</label>
+                                <input type="number" id="sin-respuesta-confirmaciones" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="procedimientos-alternativos-confirmaciones">Procedimientos Alternativos</label>
+                                <input type="number" id="procedimientos-alternativos-confirmaciones" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="conclusiones-confirmaciones">Conclusiones sobre las Confirmaciones</label>
+                        <textarea id="conclusiones-confirmaciones" rows="4" placeholder="Conclusiones generales sobre los resultados de las confirmaciones y procedimientos alternativos aplicados"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-primary" onclick="generatePDF('confirmaciones')">📄 Generar PDF</button>
+                        <button type="button" class="btn-secondary" onclick="generateExcel('confirmaciones')">📊 Generar Excel</button>
+                        <button type="button" class="btn-outline" onclick="calcularResumen('confirmaciones')">📊 Calcular Resumen</button>
+                        <button type="reset" class="btn-outline">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Normativa y Regulaciones -->
+            <div id="normativa" class="module-content">
+                <div class="module-header">
+                    <h2>Normativa y Regulaciones</h2>
+                    <p>Marco regulatorio y lineamientos para papeles de trabajo en Bolivia</p>
+                </div>
+                
+                <div class="normativa-content">
+                    <div class="regulation-section">
+                        <h3>📋 Elaboración y Custodia de Papeles de Trabajo</h3>
+                        <div class="info-card">
+                            <h4>Propiedad y Responsabilidad</h4>
+                            <p>Los papeles de trabajo son <strong>propiedad de la firma o entidad de auditoría</strong>, pero el auditor es responsable de su custodia y confidencialidad. Esta responsabilidad incluye:</p>
+                            <ul>
+                                <li>Organización sistemática y metodológica de toda la documentación</li>
+                                <li>Archivo seguro de los papeles de trabajo</li>
+                                <li>Mantenimiento de la confidencialidad de la información</li>
+                                <li>Preservación de la integridad de la evidencia de auditoría</li>
+                            </ul>
+                            <div class="highlight-box">
+                                <p><strong>Importante:</strong> Los papeles de trabajo constituyen evidencia fundamental del trabajo realizado y son la base para sustentar las opiniones y conclusiones del auditor.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-section">
+                        <h3>⚖️ Normativa Aplicable en Bolivia</h3>
+                        <div class="info-card">
+                            <h4>Normas Internacionales de Auditoría (NIA)</h4>
+                            <p>Si bien no existe una ley específica sobre papeles de trabajo en Bolivia, las <strong>Normas Internacionales de Auditoría (NIA)</strong> establecen los principios y requerimientos generales para su elaboración y contenido, incluyendo:</p>
+                            <ul>
+                                <li><strong>NIA 230:</strong> Documentación de Auditoría</li>
+                                <li><strong>NIA 500:</strong> Evidencia de Auditoría</li>
+                                <li><strong>NIA 530:</strong> Muestreo de Auditoría</li>
+                                <li><strong>NIA 540:</strong> Auditoría de Estimaciones Contables</li>
+                            </ul>
+                            
+                            <h4>Colegio Departamental de Auditores de Cochabamba</h4>
+                            <p>El <strong>Colegio Departamental de Auditores de Cochabamba</strong> también emite guías y lineamientos específicos sobre:</p>
+                            <ul>
+                                <li>Elaboración técnica de papeles de trabajo</li>
+                                <li>Estándares de calidad profesional</li>
+                                <li>Procedimientos de revisión y supervisión</li>
+                                <li>Requisitos de archivo y conservación</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="regulation-section">
+                        <h3>🔒 Principios de Custodia y Confidencialidad</h3>
+                        <div class="info-card">
+                            <h4>Requisitos de Seguridad</h4>
+                            <ul>
+                                <li><strong>Acceso Restringido:</strong> Solo personal autorizado puede acceder a los papeles de trabajo</li>
+                                <li><strong>Conservación Adecuada:</strong> Ambiente apropiado para preservar la documentación</li>
+                                <li><strong>Tiempo de Retención:</strong> Conservación por el período establecido en las normas profesionales</li>
+                            </ul>
+                            
+                            <h4>Confidencialidad Profesional</h4>
+                            <ul>
+                                <li>Protección de información confidencial del cliente</li>
+                                <li>No divulgación sin autorización expresa</li>
+                                <li>Cumplimiento del secreto profesional</li>
+                                <li>Manejo ético de la información obtenida</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="regulation-section">
+                        <h3>✅ Elementos Mínimos Requeridos</h3>
+                        <div class="info-card">
+                            <p>Según la normativa aplicable, todo papel de trabajo debe contener como mínimo:</p>
+                            <div class="checklist">
+                                <div class="checklist-item">✓ Nombre de la entidad auditada</div>
+                                <div class="checklist-item">✓ Área o cuenta examinada</div>
+                                <div class="checklist-item">✓ Período del examen</div>
+                                <div class="checklist-item">✓ Nombre del auditor y fecha de realización</div>
+                                <div class="checklist-item">✓ Nombre y fecha de revisión del supervisor</div>
+                                <div class="checklist-item">✓ Índice de la hoja de trabajo</div>
+                                <div class="checklist-item">✓ Referencias cruzadas</div>
+                                <div class="checklist-item">✓ Marcas de auditoría</div>
+                                <div class="checklist-item">✓ Observaciones y conclusiones</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="regulation-section">
+                        <h3>🎯 Importancia y Objetivos</h3>
+                        <div class="info-card">
+                            <p>Los papeles de trabajo son la <strong>base de una auditoría efectiva en Bolivia</strong>, y su correcta elaboración y manejo son esenciales para garantizar:</p>
+                            <ul>
+                                <li><strong>Calidad del Trabajo:</strong> Evidencia suficiente y competente de los procedimientos realizados</li>
+                                <li><strong>Credibilidad Profesional:</strong> Respaldo técnico de las opiniones emitidas</li>
+                                <li><strong>Cumplimiento Normativo:</strong> Adherencia a estándares profesionales internacionales</li>
+                                <li><strong>Responsabilidad Legal:</strong> Documentación adecuada ante posibles requerimientos legales</li>
+                            </ul>
+                            
+                            <div class="highlight-box success">
+                                <p><strong>Conclusión:</strong> La correcta elaboración y manejo de los papeles de trabajo no solo es una obligación profesional, sino que constituye el fundamento de la calidad y credibilidad del trabajo realizado por el auditor en Bolivia.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
